@@ -31,6 +31,16 @@ object Prefs {
     fun setCirclePos(c: Context, i: Int, x: Int, y: Int) =
         sp(c).edit().putInt("cx$i", x).putInt("cy$i", y).apply()
 
+
+    fun watchOn(c: Context): Boolean = sp(c).getBoolean("watchOn", true)
+    fun setWatchOn(c: Context, v: Boolean) = sp(c).edit().putBoolean("watchOn", v).apply()
+
+    fun intervalSec(c: Context): Int = sp(c).getInt("intervalSec", 15).coerceIn(10, 60)
+    fun setIntervalSec(c: Context, v: Int) = sp(c).edit().putInt("intervalSec", v.coerceIn(10, 60)).apply()
+
+    fun getString(c: Context, key: String): String = sp(c).getString(key, "") ?: ""
+    fun putString(c: Context, key: String, v: String) = sp(c).edit().putString(key, v).apply()
+
     fun describe(c: Context): String {
         val base = "초당 " + cps(c) + "회"
         return when (mode(c)) {
