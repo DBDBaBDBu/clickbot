@@ -49,13 +49,8 @@ object Poller {
         ev.fails = 0
         ev.lastMs = now
 
-        var opensChanged = false
         if (r.opens.isNotEmpty()) {
-            val enc = OpenTimes.encode(r.opens)
-            if (enc != ev.opens) {
-                ev.opens = enc
-                opensChanged = true
-            }
+            ev.opens = OpenTimes.encode(r.opens)
         }
         val firstOpen = OpenTimes.decode(ev.opens).minOfOrNull { it.ms }
 
@@ -86,13 +81,36 @@ object Poller {
 
         if (avail && !ev.alerted) {
             ev.alerted = true
-            AlarmController.fire(c, if (ev.title.isNotEmpty()) ev.title else "이벤트 " + ev.eventNo, detail)
+            AlarmController.fire(c, if (ev.title.isNotEmpty()) ev.title else "이벤트 " + ev.eventNo, detail,
+                "빵원 풀렸어요", "ticket", if (r.total > 0) (r.total - r.sold).toString() else "")
         } else if (!avail) {
             ev.alerted = false
         }
         EventStore.update(c, ev)
-        if (opensChanged) OpenAlarm.schedule(c, ev)
         return ev
+    }
+
+    fun refreshSchedule(c: Context, target: ScheduleItem) {
+        val html = fetch(target.eventNo)
+        val now = System.currentTimeMillis()
+        val item = ScheduleStore.get(c, target.eventNo) ?: return
+        item.lastMs = now
+        if (html == null) {
+            item.note = "연결 실패"
+            ScheduleStore.update(c, item)
+            return
+        }
+        val t = TicketParser.title(html)
+        if (t.isNotEmpty()) item.title = t
+        val opens = OpenTimes.parse(html, now)
+        if (opens.isNotEmpty()) {
+            item.opens = OpenTimes.encode(opens)
+            item.note = ""
+        } else if (item.opens.isEmpty()) {
+            item.note = "페이지에서 오픈 시각을 찾지 못했습니다"
+        }
+        ScheduleStore.update(c, item)
+        OpenAlarm.schedule(c, item)
     }
 
     fun pollAll(c: Context) {

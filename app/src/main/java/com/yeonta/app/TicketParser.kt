@@ -8,6 +8,8 @@ object TicketParser {
     private val COUPON_TAG = Regex("coupon '\\+type\\+'")
     private const val SOLD = ">사용완료<"
 
+    fun title(html: String): String = TITLE.find(html)?.groupValues?.get(1)?.trim() ?: ""
+
     fun parse(html: String, nowMs: Long = System.currentTimeMillis()): ParseResult? {
         val r = parseCoupons(html) ?: return null
         return ParseResult(r.title, r.total, r.sold, OpenTimes.parse(html, nowMs))

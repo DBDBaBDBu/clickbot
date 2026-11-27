@@ -6,10 +6,9 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.BroadcastReceiver
+import android.content.IntentFilter
 import android.media.AudioAttributes
-import android.media.AudioManager
-import android.media.MediaPlayer
-import android.media.RingtoneManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -22,12 +21,14 @@ object AlarmController {
     const val ID_WATCH = 1
     const val ID_ALARM = 2
     const val ID_INFO = 3
-    private const val AUTO_STOP_MS = 180000L
+    const val ACTION_STOPPED = "com.yeonta.app.ALARM_STOPPED"
+    private const val SAFETY_MS = 1800000L
 
-    private var player: MediaPlayer? = null
     private val handler = Handler(Looper.getMainLooper())
-    private val autoStop = Runnable { stopAll(appCtx) }
+    private val safety = Runnable { stopAll(appCtx) }
     private var appCtx: Context? = null
+    private var screenReceiver: BroadcastReceiver? = null
+    private var firedAt = 0L
 
     @Volatile
     var ringing = false
@@ -65,13 +66,14 @@ object AlarmController {
     }
 
     @Synchronized
-    fun fire(c: Context, title: String, detail: String, head: String = "빵원 풀렸어요", sticky: Boolean = false) {
+    fun fire(c: Context, title: String, detail: String, head: String, kind: String, badge: String = "") {
         val ctx = c.applicationContext
         appCtx = ctx
         Prefs.putString(ctx, "alarmTitle", title)
         Prefs.putString(ctx, "alarmDetail", detail)
         Prefs.putString(ctx, "alarmHead", head)
-        Prefs.putString(ctx, "alarmSticky", if (sticky) "1" else "0")
+        Prefs.putString(ctx, "alarmKind", kind)
+        Prefs.putString(ctx, "alarmBadge", badge)
         ensureChannels(ctx)
 
         val full = Intent(ctx, AlarmActivity::class.java)
@@ -87,7 +89,8 @@ object AlarmController {
         val stopPi = PendingIntent.getBroadcast(ctx, 12, stop, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
         val b = Notification.Builder(ctx, CH_ALARM)
-            .setSmallIcon(R.drawable.ic_stat)
+            .setSmallIcon(Art.smallIcon(kind))
+            .setLargeIcon(Art.largeIcon(kind, badge))
             .setContentTitle(head + " · " + title)
             .setContentText(if (detail.isEmpty()) "지금 메가박스 앱을 확인하세요" else detail)
             .setCategory(Notification.CATEGORY_ALARM)
@@ -99,10 +102,12 @@ object AlarmController {
             .addAction(Notification.Action.Builder(null, "알람 끄기", stopPi).build())
         ctx.getSystemService(NotificationManager::class.java).notify(ID_ALARM, b.build())
 
-        startSound(ctx)
+        firedAt = System.currentTimeMillis()
+        startVibration(ctx)
+        watchScreenOff(ctx)
         ringing = true
-        handler.removeCallbacks(autoStop)
-        if (!sticky) handler.postDelayed(autoStop, AUTO_STOP_MS)
+        handler.removeCallbacks(safety)
+        handler.postDelayed(safety, SAFETY_MS)
     }
 
     fun notifyInfo(c: Context, title: String, text: String) {
@@ -115,59 +120,73 @@ object AlarmController {
         c.getSystemService(NotificationManager::class.java).notify(ID_INFO, b.build())
     }
 
-    private fun startSound(ctx: Context) {
-        stopSound()
+    private fun startVibration(ctx: Context) {
+        val v = ctx.getSystemService(Vibrator::class.java) ?: return
+        val timings = longArrayOf(0, 900, 350, 900, 350, 1600, 800)
+        val amps = intArrayOf(0, 255, 0, 255, 0, 255, 0)
+        val attrs = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_ALARM)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
         try {
-            val am = ctx.getSystemService(AudioManager::class.java)
-            am.setStreamVolume(AudioManager.STREAM_ALARM, am.getStreamMaxVolume(AudioManager.STREAM_ALARM), 0)
+            val effect = if (v.hasAmplitudeControl())
+                VibrationEffect.createWaveform(timings, amps, 0)
+            else
+                VibrationEffect.createWaveform(timings, 0)
+            v.vibrate(effect, attrs)
         } catch (e: Exception) {
-        }
-        try {
-            var uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-            if (uri == null) uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
-            val mp = MediaPlayer()
-            mp.setAudioAttributes(AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ALARM)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                .build())
-            mp.setDataSource(ctx, uri)
-            mp.isLooping = true
-            mp.prepare()
-            mp.start()
-            player = mp
-        } catch (e: Exception) {
-        }
-        try {
-            val v = ctx.getSystemService(Vibrator::class.java)
-            v.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 700, 400), 0))
-        } catch (e: Exception) {
+            try {
+                v.vibrate(VibrationEffect.createWaveform(timings, 0))
+            } catch (e2: Exception) {
+            }
         }
     }
 
-    private fun stopSound() {
-        try {
-            player?.stop()
-        } catch (e: Exception) {
-        }
-        try {
-            player?.release()
-        } catch (e: Exception) {
-        }
-        player = null
+    private fun stopVibration() {
         try {
             appCtx?.getSystemService(Vibrator::class.java)?.cancel()
         } catch (e: Exception) {
         }
     }
 
+    private fun watchScreenOff(ctx: Context) {
+        unwatchScreenOff(ctx)
+        val r = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                if (System.currentTimeMillis() - firedAt > 2000L) stopAll(context)
+            }
+        }
+        val f = IntentFilter(Intent.ACTION_SCREEN_OFF)
+        try {
+            if (Build.VERSION.SDK_INT >= 33) ctx.registerReceiver(r, f, Context.RECEIVER_NOT_EXPORTED)
+            else ctx.registerReceiver(r, f)
+            screenReceiver = r
+        } catch (e: Exception) {
+        }
+    }
+
+    private fun unwatchScreenOff(ctx: Context?) {
+        val r = screenReceiver ?: return
+        screenReceiver = null
+        try {
+            ctx?.unregisterReceiver(r)
+        } catch (e: Exception) {
+        }
+    }
+
     @Synchronized
     fun stopAll(c: Context?) {
-        handler.removeCallbacks(autoStop)
-        stopSound()
+        handler.removeCallbacks(safety)
+        stopVibration()
         ringing = false
-        val ctx = c ?: appCtx
+        val ctx = c?.applicationContext ?: appCtx
+        unwatchScreenOff(ctx)
         if (ctx != null) {
             ctx.getSystemService(NotificationManager::class.java).cancel(ID_ALARM)
+            try {
+                ctx.sendBroadcast(Intent(ACTION_STOPPED).setPackage(ctx.packageName))
+            } catch (e: Exception) {
+            }
         }
     }
 

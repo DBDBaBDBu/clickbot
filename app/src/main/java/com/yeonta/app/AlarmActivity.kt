@@ -1,16 +1,20 @@
 package com.yeonta.app
 
 import android.app.Activity
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
 import android.view.WindowManager
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.Toast
 
 class AlarmActivity : Activity() {
+
+    private var stopReceiver: BroadcastReceiver? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -25,6 +29,7 @@ class AlarmActivity : Activity() {
             openMegabox()
             return
         }
+        listenForStop()
         build()
     }
 
@@ -34,6 +39,30 @@ class AlarmActivity : Activity() {
         if (intent.getBooleanExtra("open", false)) openMegabox()
     }
 
+    override fun onDestroy() {
+        try {
+            stopReceiver?.let { unregisterReceiver(it) }
+        } catch (e: Exception) {
+        }
+        stopReceiver = null
+        super.onDestroy()
+    }
+
+    private fun listenForStop() {
+        val r = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                finish()
+            }
+        }
+        val f = IntentFilter(AlarmController.ACTION_STOPPED)
+        try {
+            if (Build.VERSION.SDK_INT >= 33) registerReceiver(r, f, Context.RECEIVER_NOT_EXPORTED)
+            else registerReceiver(r, f)
+            stopReceiver = r
+        } catch (e: Exception) {
+        }
+    }
+
     private fun build() {
         val root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
@@ -41,11 +70,10 @@ class AlarmActivity : Activity() {
         root.setBackgroundColor(Ui.BLACK)
         root.setPadding(Ui.dp(this, 24), Ui.dp(this, 56), Ui.dp(this, 24), Ui.dp(this, 32))
 
-        val logo = ImageView(this)
-        logo.setImageResource(R.drawable.logo)
-        root.addView(logo, LinearLayout.LayoutParams(Ui.dp(this, 120), Ui.dp(this, 120)))
+        val kind = Prefs.getString(this, "alarmKind").ifEmpty { "clock" }
+        root.addView(ArtView(this, kind, Prefs.getString(this, "alarmBadge")))
 
-        val head = Ui.text(this, Prefs.getString(this, "alarmHead").ifEmpty { "빵원 풀렸어요" }, 30f, Ui.WHITE, true)
+        val head = Ui.text(this, Prefs.getString(this, "alarmHead").ifEmpty { "빵원 알람" }, 28f, Ui.WHITE, true)
         head.gravity = Gravity.CENTER
         root.addView(head, Ui.lp(this, 0, 24, 0, 0))
 
@@ -71,7 +99,7 @@ class AlarmActivity : Activity() {
         }
         root.addView(stop, Ui.lp(this, 0, 0, 0, 12))
 
-        val note = Ui.text(this, if (Prefs.getString(this, "alarmSticky") == "1") "소리와 진동은 [알람 끄기]를 누를 때까지 계속됩니다" else "소리와 진동은 끌 때까지 계속됩니다 (최대 3분)", 12f, Ui.PURPLE_LIGHT)
+        val note = Ui.text(this, "소리 없이 진동만 울립니다\n전원 버튼을 눌러도 꺼집니다", 12f, Ui.PURPLE_LIGHT)
         note.gravity = Gravity.CENTER
         root.addView(note, Ui.lp(this, 0, 4, 0, 0))
 

@@ -79,7 +79,8 @@ class MonitorService : Service() {
     }
 
     private fun buildNotice(text: String): Notification {
-        val open = Intent(this, TicketActivity::class.java)
+        val open = Intent(this, HomeActivity::class.java)
+        open.putExtra("tab", 2)
         val pi = PendingIntent.getActivity(this, 1, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         return Notification.Builder(this, AlarmController.CH_WATCH)
             .setSmallIcon(R.drawable.ic_stat)

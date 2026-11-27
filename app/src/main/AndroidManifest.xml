@@ -28,7 +28,9 @@
 
         <activity
             android:name=".HomeActivity"
-            android:exported="true">
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -36,33 +38,11 @@
         </activity>
 
         <activity
-            android:name=".TapActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-
-        <activity
-            android:name=".TicketActivity"
-            android:exported="false" />
-
-        <activity
             android:name=".AlarmActivity"
             android:exported="false"
             android:launchMode="singleTop"
             android:showWhenLocked="true"
             android:turnScreenOn="true" />
-
-        <activity
-            android:name=".ShareActivity"
-            android:exported="true"
-            android:label="빵원티켓 등록"
-            android:excludeFromRecents="true"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar">
-            <intent-filter>
-                <action android:name="android.intent.action.SEND" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="text/plain" />
-            </intent-filter>
-        </activity>
 
         <service
             android:name=".MonitorService"
