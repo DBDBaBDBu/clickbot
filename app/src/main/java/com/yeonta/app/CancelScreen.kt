@@ -8,6 +8,10 @@ import android.os.Looper
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.app.TimePickerDialog
+import android.widget.Button
+import android.widget.CheckBox
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Switch
@@ -28,6 +32,16 @@ class CancelScreen(private val act: Activity) : Screen {
     private val list = LinearLayout(act)
     private val checks = LinearLayout(act)
     private val handler = Handler(Looper.getMainLooper())
+    private val bookSwitch = Switch(act)
+    private val bookAcc = TextView(act)
+    private val theaterBtn = Button(act)
+    private val rowBtn = Button(act)
+    private val dayChecks = HashMap<Int, CheckBox>()
+    private val dayBtns = HashMap<Int, Button>()
+    private val winSwitch = Switch(act)
+    private val winStartBtn = Button(act)
+    private val winEndBtn = Button(act)
+    private val dayLabels = mapOf(1 to "일", 2 to "월", 3 to "화", 4 to "수", 5 to "목", 6 to "금", 7 to "토")
     private val fmt = SimpleDateFormat("HH:mm:ss", Locale.KOREA)
     private val ticker = object : Runnable {
         override fun run() {
@@ -140,6 +154,169 @@ class CancelScreen(private val act: Activity) : Screen {
             AlarmController.fire(act, "진동 시험", "시험용 알람입니다. 정상이면 진동이 울립니다.", "빵원 풀렸어요", "ticket", "1")
         }
 
+        body.addView(Ui.text(act, "자동 예매 (좌석 선택까지)", 13f, Ui.GRAY), Ui.lp(act, 4, 0, 0, 6))
+        val bookBox = LinearLayout(act)
+        bookBox.orientation = LinearLayout.VERTICAL
+        bookBox.background = Ui.outlined(act, Ui.WHITE, line, 12)
+        bookBox.setPadding(Ui.dp(act, 14), Ui.dp(act, 12), Ui.dp(act, 14), Ui.dp(act, 12))
+        body.addView(bookBox, Ui.lp(act, 0, 0, 0, 16))
+
+        val bookRow = LinearLayout(act)
+        bookRow.orientation = LinearLayout.HORIZONTAL
+        bookRow.gravity = Gravity.CENTER_VERTICAL
+        bookRow.addView(Ui.text(act, "자동 예매 켜기", 16f, Ui.BLACK),
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        bookRow.addView(bookSwitch)
+        bookBox.addView(bookRow)
+        bookSwitch.setOnCheckedChangeListener { v, on ->
+            if (v.isPressed) {
+                Prefs.setBookOn(act, on)
+                if (on && YeontaService.instance == null) {
+                    Toast.makeText(act, "연타 탭에서 접근성 [연타]를 먼저 켜 주세요.", Toast.LENGTH_LONG).show()
+                }
+                refresh()
+            }
+        }
+        bookAcc.textSize = 12f
+        bookBox.addView(bookAcc, Ui.lp(act, 0, 2, 0, 8))
+
+        theaterBtn.setOnClickListener {
+            val et = EditText(act)
+            et.setText(Prefs.theater(act))
+            et.setSingleLine(true)
+            AlertDialog.Builder(act)
+                .setTitle("극장 이름")
+                .setMessage("메가박스 앱의 [극장변경]에 추가되어 있는 이름 그대로 입력하세요. 예: 광명소하")
+                .setView(et)
+                .setPositiveButton("저장") { _, _ ->
+                    val t = et.text.toString().trim()
+                    if (t.isNotEmpty()) Prefs.setTheater(act, t)
+                    refresh()
+                }
+                .setNegativeButton("취소", null)
+                .show()
+        }
+        bookBox.addView(theaterBtn, Ui.lp(act, 0, 0, 0, 4))
+
+        rowBtn.setOnClickListener {
+            val et = EditText(act)
+            et.setText(Prefs.seatRow(act))
+            et.setSingleLine(true)
+            AlertDialog.Builder(act)
+                .setTitle("좌석 열")
+                .setMessage("영문 한 글자로 입력하세요. 예: H (그 열의 가운데, 양옆이 비어 있는 자리를 고릅니다)")
+                .setView(et)
+                .setPositiveButton("저장") { _, _ ->
+                    val t = et.text.toString().trim()
+                    if (t.length == 1 && t[0].isLetter()) Prefs.setSeatRow(act, t)
+                    refresh()
+                }
+                .setNegativeButton("취소", null)
+                .show()
+        }
+        bookBox.addView(rowBtn, Ui.lp(act, 0, 0, 0, 8))
+
+        bookBox.addView(Ui.text(act, "예매할 요일과 시작 시각 (이 시각 이후 회차만, 가장 이른 회차부터)", 12f, Ui.GRAY),
+            Ui.lp(act, 0, 0, 0, 4))
+        for (dow in intArrayOf(2, 3, 4, 5, 6, 7, 1)) {
+            val row = LinearLayout(act)
+            row.orientation = LinearLayout.HORIZONTAL
+            row.gravity = Gravity.CENTER_VERTICAL
+            val cb = CheckBox(act)
+            cb.text = dayLabels[dow] + "요일"
+            cb.textSize = 15f
+            cb.setOnCheckedChangeListener { v, on ->
+                if (v.isPressed) {
+                    Prefs.setDayOn(act, dow, on)
+                    refresh()
+                }
+            }
+            val tb = Button(act)
+            tb.setOnClickListener {
+                val m = Prefs.dayMin(act, dow)
+                TimePickerDialog(act, { _, hh, mm ->
+                    Prefs.setDayMin(act, dow, hh * 60 + mm)
+                    refresh()
+                }, m / 60, m % 60, true).show()
+            }
+            row.addView(cb, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            row.addView(tb, LinearLayout.LayoutParams(Ui.dp(act, 150), ViewGroup.LayoutParams.WRAP_CONTENT))
+            dayChecks[dow] = cb
+            dayBtns[dow] = tb
+            bookBox.addView(row)
+        }
+
+        val testBtn = Button(act)
+        testBtn.text = "자동 예매 시험"
+        testBtn.setOnClickListener {
+            val s = YeontaService.instance
+            if (s == null) {
+                Toast.makeText(act, "연타 탭에서 접근성 [연타]를 먼저 켜 주세요.", Toast.LENGTH_LONG).show()
+            } else {
+                val no = EventStore.list(act).firstOrNull()?.eventNo
+                Toast.makeText(act, "메가박스 앱을 엽니다. 쿠폰 버튼이 열려 있으면 실제로 받습니다.", Toast.LENGTH_LONG).show()
+                s.book(no, true)
+            }
+        }
+        bookBox.addView(testBtn, Ui.lp(act, 0, 10, 0, 4))
+        val stopBtn = Button(act)
+        stopBtn.text = "자동 진행 중단"
+        stopBtn.setOnClickListener { YeontaService.instance?.booker?.cancel() }
+        bookBox.addView(stopBtn, Ui.lp(act, 0, 0, 0, 6))
+        bookBox.addView(Ui.text(act,
+            "· 취소표가 감지되면 진동 알람이 먼저 울리고, 메가박스 앱을 열어 쿠폰 받기 → 예매 → 극장·회차 → 좌석 선택까지 진행합니다.\n" +
+                "· 결제 버튼은 누르지 않습니다. 좌석 선택이 끝나면 진동이 한 번 더 울립니다. 그때부터 5분 안에 결제해야 합니다.\n" +
+                "· 폰 화면 잠금(비밀번호·패턴)이 걸려 있으면 동작하지 않습니다.\n" +
+                "· 진행 중 폰 오른쪽 전원 버튼을 누르면 진동만 꺼지고 자동 진행은 계속됩니다.",
+            12f, Ui.GRAY), Ui.lp(act, 0, 0, 0, 0))
+
+        body.addView(Ui.text(act, "감시 시간", 13f, Ui.GRAY), Ui.lp(act, 4, 0, 0, 6))
+        val winBox = LinearLayout(act)
+        winBox.orientation = LinearLayout.VERTICAL
+        winBox.background = Ui.outlined(act, Ui.WHITE, line, 12)
+        winBox.setPadding(Ui.dp(act, 14), Ui.dp(act, 12), Ui.dp(act, 14), Ui.dp(act, 12))
+        body.addView(winBox, Ui.lp(act, 0, 0, 0, 16))
+        val winRow = LinearLayout(act)
+        winRow.orientation = LinearLayout.HORIZONTAL
+        winRow.gravity = Gravity.CENTER_VERTICAL
+        winRow.addView(Ui.text(act, "감시 시간 지정", 16f, Ui.BLACK),
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        winRow.addView(winSwitch)
+        winBox.addView(winRow)
+        winSwitch.setOnCheckedChangeListener { v, on ->
+            if (v.isPressed) {
+                Prefs.setWinOn(act, on)
+                refresh()
+            }
+        }
+        val winTimes = LinearLayout(act)
+        winTimes.orientation = LinearLayout.HORIZONTAL
+        winTimes.gravity = Gravity.CENTER_VERTICAL
+        winTimes.addView(Ui.text(act, "시작", 14f, Ui.BLACK))
+        winTimes.addView(winStartBtn, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        winTimes.addView(Ui.text(act, "종료", 14f, Ui.BLACK))
+        winTimes.addView(winEndBtn, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        winBox.addView(winTimes, Ui.lp(act, 0, 6, 0, 4))
+        winStartBtn.setOnClickListener {
+            val m = Prefs.winStart(act)
+            TimePickerDialog(act, { _, hh, mm ->
+                Prefs.setWinStart(act, hh * 60 + mm)
+                refresh()
+            }, m / 60, m % 60, true).show()
+        }
+        winEndBtn.setOnClickListener {
+            val m = Prefs.winEnd(act)
+            TimePickerDialog(act, { _, hh, mm ->
+                Prefs.setWinEnd(act, hh * 60 + mm)
+                refresh()
+            }, m / 60, m % 60, true).show()
+        }
+        winBox.addView(Ui.text(act,
+            "· 지정한 시간에만 이벤트 페이지를 확인하고 알람을 울립니다. 그 밖의 시간(예: 새벽)에는 확인도 알람도 하지 않습니다.\n" +
+                "· 종료가 시작보다 빠르면 자정을 넘기는 시간대로 계산합니다. 예: 22:00 ~ 02:00\n" +
+                "· 빵원 일정 알람(오픈 10분 전)에는 적용되지 않습니다.",
+            12f, Ui.GRAY), Ui.lp(act, 0, 0, 0, 0))
+
         body.addView(Ui.text(act, "먼저 확인해 주세요", 13f, Ui.GRAY), Ui.lp(act, 4, 0, 0, 6))
         checks.orientation = LinearLayout.VERTICAL
         body.addView(checks, Ui.lp(act, 0, 0, 0, 16))
@@ -200,7 +377,9 @@ class CancelScreen(private val act: Activity) : Screen {
         val watching = on && events.isNotEmpty()
         val last = events.maxOfOrNull { it.lastMs } ?: 0L
 
-        statusBanner.text = if (watching) {
+        statusBanner.text = if (watching && !Prefs.inWatchWindow(act)) {
+            "감시 시간 밖 · " + Prefs.hm(Prefs.winStart(act)) + " 부터 확인합니다"
+        } else if (watching) {
             "감시 중 · " + Prefs.intervalSec(act) + "초마다 확인" +
                 (if (last > 0) " · 마지막 " + fmt.format(Date(last)) else "")
         } else if (events.isEmpty()) {
@@ -208,7 +387,22 @@ class CancelScreen(private val act: Activity) : Screen {
         } else {
             "감시 꺼짐"
         }
-        statusBanner.background = Ui.rounded(act, if (watching) Ui.PURPLE else Ui.GRAY, 12)
+        statusBanner.background = Ui.rounded(act,
+            if (watching && Prefs.inWatchWindow(act)) Ui.PURPLE else Ui.GRAY, 12)
+
+        bookSwitch.isChecked = Prefs.bookOn(act)
+        val accOn = YeontaService.instance != null
+        bookAcc.text = if (accOn) "접근성 서비스: 켜짐" else "접근성 서비스: 꺼짐 (연타 탭에서 [연타]를 켜 주세요)"
+        bookAcc.setTextColor(Color.parseColor(if (accOn) "#188038" else "#D93025"))
+        theaterBtn.text = "극장: " + Prefs.theater(act)
+        rowBtn.text = "좌석 열: " + Prefs.seatRow(act) + "열 (가운데, 양옆 비어 있음)"
+        for ((dow, cb) in dayChecks) cb.isChecked = Prefs.dayOn(act, dow)
+        for ((dow, b) in dayBtns) b.text = Prefs.hm(Prefs.dayMin(act, dow)) + " 이후"
+        winSwitch.isChecked = Prefs.winOn(act)
+        winStartBtn.text = Prefs.hm(Prefs.winStart(act))
+        winEndBtn.text = Prefs.hm(Prefs.winEnd(act))
+        winStartBtn.isEnabled = Prefs.winOn(act)
+        winEndBtn.isEnabled = Prefs.winOn(act)
 
         watchSwitch.isChecked = on
         intervalText.text = Prefs.intervalSec(act).toString() + "초"

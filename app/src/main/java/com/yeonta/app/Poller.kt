@@ -28,7 +28,8 @@ object Poller {
         }
     }
 
-    fun checkOne(c: Context, ev: EventItem): EventItem {
+    fun checkOne(c: Context, ev: EventItem, force: Boolean = false): EventItem {
+        if (!force && !Prefs.inWatchWindow(c)) return ev
         val html = fetch(ev.eventNo)
         val r = if (html == null) null else TicketParser.parse(html)
         val now = System.currentTimeMillis()
@@ -83,6 +84,7 @@ object Poller {
             ev.alerted = true
             AlarmController.fire(c, if (ev.title.isNotEmpty()) ev.title else "이벤트 " + ev.eventNo, detail,
                 "빵원 풀렸어요", "ticket", if (r.total > 0) (r.total - r.sold).toString() else "")
+            if (Prefs.bookOn(c)) YeontaService.instance?.book(ev.eventNo, true)
         } else if (!avail) {
             ev.alerted = false
         }
@@ -115,7 +117,7 @@ object Poller {
 
     fun pollAll(c: Context) {
         for (ev in EventStore.list(c)) {
-            checkOne(c, ev)
+            checkOne(c, ev, true)
         }
     }
 }

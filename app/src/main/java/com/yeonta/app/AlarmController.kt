@@ -153,7 +153,10 @@ object AlarmController {
         unwatchScreenOff(ctx)
         val r = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
-                if (System.currentTimeMillis() - firedAt > 2000L) stopAll(context)
+                if (System.currentTimeMillis() - firedAt > 2000L) {
+                    stopAll(context)
+                    YeontaService.instance?.onPowerButton()
+                }
             }
         }
         val f = IntentFilter(Intent.ACTION_SCREEN_OFF)

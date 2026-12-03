@@ -53,6 +53,24 @@ class YeontaService : AccessibilityService() {
 
     val isShowing: Boolean get() = barView != null
 
+    val booker: AutoBooker by lazy { AutoBooker(this) }
+
+    fun book(eventNo: String?, launch: Boolean) {
+        Handler(Looper.getMainLooper()).post { booker.start(eventNo, launch) }
+    }
+
+    fun onPowerButton() {
+        booker.onPowerButton()
+    }
+
+    fun tap(x: Float, y: Float) {
+        val path = Path()
+        path.moveTo(x, y)
+        val g = GestureDescription.Builder()
+            .addStroke(GestureDescription.StrokeDescription(path, 0L, 40L)).build()
+        dispatchGesture(g, null, null)
+    }
+
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
@@ -298,13 +316,17 @@ class YeontaService : AccessibilityService() {
         stopButton?.alpha = if (running) 1f else 0.35f
     }
 
-    private fun startRun() {
+    private fun startRun(auto: Boolean = false) {
         if (running || circleViews.isEmpty()) return
         val cps = Prefs.cps(this)
         intervalMs = maxOf(1L, 1000L / cps)
         limitMode = Prefs.mode(this)
         limitTimeMs = Prefs.timeSec(this) * 1000L
         limitCount = Prefs.count(this)
+        if (auto && limitMode == Prefs.MODE_INFINITE) {
+            limitMode = Prefs.MODE_TIME
+            limitTimeMs = 60000L
+        }
         tapIndex = 0
         tapCount = 0
         startedAt = SystemClock.uptimeMillis()

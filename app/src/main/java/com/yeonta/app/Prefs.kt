@@ -32,6 +32,39 @@ object Prefs {
         sp(c).edit().putInt("cx$i", x).putInt("cy$i", y).apply()
 
 
+    fun bookOn(c: Context): Boolean = sp(c).getBoolean("bookOn", false)
+    fun setBookOn(c: Context, v: Boolean) = sp(c).edit().putBoolean("bookOn", v).apply()
+
+    fun theater(c: Context): String = sp(c).getString("theater", "광명소하") ?: "광명소하"
+    fun setTheater(c: Context, v: String) = sp(c).edit().putString("theater", v.trim()).apply()
+
+    fun seatRow(c: Context): String = (sp(c).getString("seatRow", "H") ?: "H").uppercase()
+    fun setSeatRow(c: Context, v: String) = sp(c).edit().putString("seatRow", v.trim().uppercase()).apply()
+
+    // dow: Calendar.DAY_OF_WEEK (1=일 … 7=토)
+    fun dayOn(c: Context, dow: Int): Boolean = sp(c).getBoolean("dayOn$dow", dow == 1 || dow == 7)
+    fun setDayOn(c: Context, dow: Int, v: Boolean) = sp(c).edit().putBoolean("dayOn$dow", v).apply()
+    fun dayMin(c: Context, dow: Int): Int = sp(c).getInt("dayMin$dow", 600).coerceIn(0, 1439)
+    fun setDayMin(c: Context, dow: Int, v: Int) = sp(c).edit().putInt("dayMin$dow", v.coerceIn(0, 1439)).apply()
+
+    fun winOn(c: Context): Boolean = sp(c).getBoolean("winOn", false)
+    fun setWinOn(c: Context, v: Boolean) = sp(c).edit().putBoolean("winOn", v).apply()
+    fun winStart(c: Context): Int = sp(c).getInt("winStart", 480).coerceIn(0, 1439)
+    fun winEnd(c: Context): Int = sp(c).getInt("winEnd", 1380).coerceIn(0, 1439)
+    fun setWinStart(c: Context, v: Int) = sp(c).edit().putInt("winStart", v.coerceIn(0, 1439)).apply()
+    fun setWinEnd(c: Context, v: Int) = sp(c).edit().putInt("winEnd", v.coerceIn(0, 1439)).apply()
+
+    fun inWatchWindow(c: Context): Boolean {
+        if (!winOn(c)) return true
+        val cal = java.util.Calendar.getInstance()
+        val now = cal.get(java.util.Calendar.HOUR_OF_DAY) * 60 + cal.get(java.util.Calendar.MINUTE)
+        val s = winStart(c)
+        val e = winEnd(c)
+        return if (s == e) true else if (s < e) now in s until e else (now >= s || now < e)
+    }
+
+    fun hm(min: Int): String = String.format("%02d:%02d", min / 60, min % 60)
+
     fun watchOn(c: Context): Boolean = sp(c).getBoolean("watchOn", true)
     fun setWatchOn(c: Context, v: Boolean) = sp(c).edit().putBoolean("watchOn", v).apply()
 
