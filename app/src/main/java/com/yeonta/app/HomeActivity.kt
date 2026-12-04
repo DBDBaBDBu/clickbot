@@ -48,7 +48,7 @@ class HomeActivity : Activity() {
         title.setPadding(Ui.dp(this, 18), Ui.dp(this, 14), Ui.dp(this, 18), Ui.dp(this, 4))
         title.addView(Ui.text(this, "연타", 20f, Ui.WHITE, true),
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        title.addView(Ui.text(this, "ver.06", 12f, Color.parseColor("#BDB3E8")))
+        title.addView(Ui.text(this, "ver.07", 12f, Color.parseColor("#BDB3E8")))
         header.addView(title)
 
         val tabRow = LinearLayout(this)

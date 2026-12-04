@@ -53,16 +53,6 @@ class YeontaService : AccessibilityService() {
 
     val isShowing: Boolean get() = barView != null
 
-    val booker: AutoBooker by lazy { AutoBooker(this) }
-
-    fun book(eventNo: String?, launch: Boolean) {
-        Handler(Looper.getMainLooper()).post { booker.start(eventNo, launch) }
-    }
-
-    fun onPowerButton() {
-        booker.onPowerButton()
-    }
-
     fun tap(x: Float, y: Float) {
         val path = Path()
         path.moveTo(x, y)

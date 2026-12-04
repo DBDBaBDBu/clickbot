@@ -84,7 +84,6 @@ object Poller {
             ev.alerted = true
             AlarmController.fire(c, if (ev.title.isNotEmpty()) ev.title else "이벤트 " + ev.eventNo, detail,
                 "빵원 풀렸어요", "ticket", if (r.total > 0) (r.total - r.sold).toString() else "")
-            if (Prefs.bookOn(c)) YeontaService.instance?.book(ev.eventNo, true)
         } else if (!avail) {
             ev.alerted = false
         }

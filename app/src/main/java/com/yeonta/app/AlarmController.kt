@@ -155,7 +155,6 @@ object AlarmController {
             override fun onReceive(context: Context, intent: Intent) {
                 if (System.currentTimeMillis() - firedAt > 2000L) {
                     stopAll(context)
-                    YeontaService.instance?.onPowerButton()
                 }
             }
         }
