@@ -153,12 +153,13 @@ object AlarmController {
         unwatchScreenOff(ctx)
         val r = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
-                if (System.currentTimeMillis() - firedAt > 2000L) {
+                if (System.currentTimeMillis() - firedAt > 1000L) {
                     stopAll(context)
                 }
             }
         }
-        val f = IntentFilter(Intent.ACTION_SCREEN_OFF)
+        val f = IntentFilter("android.media.VOLUME_CHANGED_ACTION")
+        f.addAction("android.media.STREAM_MUTE_CHANGED_ACTION")
         try {
             if (Build.VERSION.SDK_INT >= 33) ctx.registerReceiver(r, f, Context.RECEIVER_NOT_EXPORTED)
             else ctx.registerReceiver(r, f)

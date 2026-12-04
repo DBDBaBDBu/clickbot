@@ -16,6 +16,16 @@ class AlarmActivity : Activity() {
 
     private var stopReceiver: BroadcastReceiver? = null
 
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        val k = event.keyCode
+        if (event.action == android.view.KeyEvent.ACTION_DOWN &&
+            (k == android.view.KeyEvent.KEYCODE_VOLUME_UP || k == android.view.KeyEvent.KEYCODE_VOLUME_DOWN)) {
+            AlarmController.stopAll(this)
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (Build.VERSION.SDK_INT >= 27) {
@@ -99,7 +109,7 @@ class AlarmActivity : Activity() {
         }
         root.addView(stop, Ui.lp(this, 0, 0, 0, 12))
 
-        val note = Ui.text(this, "소리 없이 진동만 울립니다\n전원 버튼을 눌러도 꺼집니다", 12f, Ui.PURPLE_LIGHT)
+        val note = Ui.text(this, "소리 없이 진동만 울립니다\n소리 줄이기·키우기 버튼을 눌러도 꺼집니다", 12f, Ui.PURPLE_LIGHT)
         note.gravity = Gravity.CENTER
         root.addView(note, Ui.lp(this, 0, 4, 0, 0))
 
