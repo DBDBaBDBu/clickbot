@@ -1,3 +1,5 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -9,7 +11,7 @@ val fixedKeystore = File(layout.buildDirectory.get().asFile, "signing/fixed-debu
 if (!fixedKeystore.exists()) {
     fixedKeystore.parentFile.mkdirs()
     val b64 = rootProject.file("assets/debug.keystore.b64").readText().trim()
-    fixedKeystore.writeBytes(java.util.Base64.getMimeDecoder().decode(b64))
+    fixedKeystore.writeBytes(Base64.getMimeDecoder().decode(b64))
 }
 
 android {
@@ -21,7 +23,7 @@ android {
         minSdk = 26
         targetSdk = 34
         versionCode = 11
-        versionName = "11.0"
+        versionName = "11.1"
     }
 
     signingConfigs {
