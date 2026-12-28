@@ -192,7 +192,7 @@ class CancelScreen(private val act: Activity) : Screen {
         winBox.addView(Ui.text(act,
             "· 지정한 시간에만 이벤트 페이지를 확인하고 알람을 울립니다. 그 밖의 시간(예: 새벽)에는 확인도 알람도 하지 않습니다.\n" +
                 "· 종료가 시작보다 빠르면 자정을 넘기는 시간대로 계산합니다. 예: 22:00 ~ 02:00\n" +
-                "· 빵원 일정 알람(오픈 10분 전)에는 적용되지 않습니다.",
+                "· 빵원 일정 알람(오픈 3분 전)에는 적용되지 않습니다.",
             12f, Ui.GRAY), Ui.lp(act, 0, 0, 0, 0))
 
         body.addView(Ui.text(act, "먼저 확인해 주세요", 13f, Ui.GRAY), Ui.lp(act, 4, 0, 0, 6))

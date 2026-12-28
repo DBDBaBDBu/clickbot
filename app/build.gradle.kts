@@ -11,8 +11,8 @@ android {
         applicationId = "com.yeonta.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 8
-        versionName = "8.0"
+        versionCode = 10
+        versionName = "10.0"
     }
 
     compileOptions {

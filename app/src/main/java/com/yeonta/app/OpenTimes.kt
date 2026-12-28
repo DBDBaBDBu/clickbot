@@ -6,7 +6,7 @@ import java.util.TimeZone
 data class OpenTime(val ms: Long, val label: String)
 
 object OpenTimes {
-    const val LEAD_MS = 10 * 60 * 1000L
+    const val LEAD_MS = 3 * 60 * 1000L
     private val KST = TimeZone.getTimeZone("Asia/Seoul")
     private const val SP = "(?:\\s|&nbsp;)*"
     private val DATE_TIME = Regex(

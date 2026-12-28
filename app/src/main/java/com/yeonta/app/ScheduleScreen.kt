@@ -74,7 +74,7 @@ class ScheduleScreen(private val act: Activity) : Screen {
 
         val test = Ui.button(act, "진동 시험", Ui.WHITE, Ui.BLACK, Ui.BLACK)
         test.setOnClickListener {
-            AlarmController.fire(act, "진동 시험", "시험용 알람입니다. 정상이면 진동이 울립니다.", "빵원 오픈 10분 전", "clock")
+            AlarmController.fire(act, "진동 시험", "시험용 알람입니다. 정상이면 진동이 울립니다.", "빵원 오픈 3분 전", "clock")
         }
         root.addView(test, Ui.lp(act, 0, 8, 0, 16))
 
@@ -84,7 +84,7 @@ class ScheduleScreen(private val act: Activity) : Screen {
 
         root.addView(Ui.text(act,
             "알아 두세요\n" +
-                "· 오픈 10분 전에 시계 모양 알람이 진동으로 울리고, [알람 끄기]나 소리 버튼(볼륨 +/−)을 누를 때까지 계속됩니다.\n" +
+                "· 오픈 3분 전에 시계 모양 알람이 진동으로 울리고, [알람 끄기]나 소리 버튼(볼륨 +/−)을 누를 때까지 계속됩니다.\n" +
                 "· 알람은 소리 없이 진동만 울립니다. 폰의 진동 세기를 낮춰 두었다면 올려 주세요.\n" +
                 "· 알람은 앱을 켜 두지 않아도 정해진 시각에 울립니다. 앱을 강제 종료해도 예약은 유지됩니다.\n" +
                 "· 오픈 시각은 이벤트 페이지에서 읽어 온 값입니다. 페이지가 바뀌면 앱을 열 때 다시 읽습니다.",
@@ -371,7 +371,7 @@ class ScheduleScreen(private val act: Activity) : Screen {
         val head = LinearLayout(act)
         head.orientation = LinearLayout.HORIZONTAL
         head.gravity = Gravity.CENTER_VERTICAL
-        head.addView(Ui.text(act, "오픈 알람 (10분 전)", 14f, Ui.PURPLE_DARK, true),
+        head.addView(Ui.text(act, "오픈 알람 (3분 전)", 14f, Ui.PURPLE_DARK, true),
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         val sw = Switch(act)
         sw.isChecked = item.alarmOn
@@ -399,6 +399,8 @@ class ScheduleScreen(private val act: Activity) : Screen {
                 if (o.ms > now && item.alarmOn && at > now) Ui.PURPLE_DARK else Ui.GRAY)
             box.addView(t, Ui.lp(act, 0, 4, 0, 0))
         }
+        val lg = OpenAlarm.logOf(act, item.eventNo)
+        if (lg.isNotEmpty()) box.addView(Ui.text(act, lg, 11f, Ui.GRAY), Ui.lp(act, 0, 6, 0, 0))
         card.addView(box)
         return card
     }

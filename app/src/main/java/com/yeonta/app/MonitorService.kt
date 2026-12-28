@@ -43,8 +43,16 @@ class MonitorService : Service() {
 
     private fun loop() {
         val fmt = SimpleDateFormat("HH:mm:ss", Locale.KOREA)
+        var lastResched = 0L
         while (running) {
             val start = System.currentTimeMillis()
+            if (start - lastResched > 60000L) {
+                lastResched = start
+                try {
+                    OpenAlarm.rescheduleAll(this)
+                } catch (e: Exception) {
+                }
+            }
             val events = EventStore.list(this)
             if ((events.isEmpty() || !Prefs.watchOn(this)) && !AlarmController.ringing) {
                 running = false
