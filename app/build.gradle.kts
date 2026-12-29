@@ -22,8 +22,8 @@ android {
         applicationId = "com.yeonta.app"
         minSdk = 26
         targetSdk = 34
-        versionCode = 11
-        versionName = "11.1"
+        versionCode = 12
+        versionName = "12.0"
     }
 
     signingConfigs {

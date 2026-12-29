@@ -69,6 +69,13 @@ object OpenAlarm {
                 ok.add(OpenTimes.fmt(at))
             } catch (e: Exception) {
                 err = e.javaClass.simpleName
+                try {
+                    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi(c, item.eventNo, i))
+                    ok.add(OpenTimes.fmt(at) + "(대략)")
+                    err = ""
+                } catch (e2: Exception) {
+                    err = err + "/" + e2.javaClass.simpleName
+                }
             }
         }
         val msg = StringBuilder()
