@@ -399,7 +399,7 @@ class YeontaService : AccessibilityService() {
         }
 
         override fun onDraw(canvas: Canvas) {
-            val base = if (index == 0) Color.parseColor("#6C3BDB") else Color.parseColor("#111111")
+            val base = if (index == 0) Color.parseColor("#F5A623") else Color.parseColor("#111111")
             fill.color = base
             fill.alpha = if (running) 60 else 150
             ring.color = base

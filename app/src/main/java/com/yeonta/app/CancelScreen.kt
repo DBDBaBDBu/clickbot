@@ -23,7 +23,7 @@ import java.util.Locale
 
 class CancelScreen(private val act: Activity) : Screen {
 
-    private val line: Int = Color.parseColor("#E1DDF0")
+    private val line: Int = Ui.LINE
     private val scroll = ScrollView(act)
     private val notif = LinearLayout(act)
     private val statusBanner = TextView(act)
@@ -51,7 +51,7 @@ class CancelScreen(private val act: Activity) : Screen {
     override fun view(): View = scroll
 
     private fun build() {
-        scroll.setBackgroundColor(Ui.WHITE)
+        scroll.setBackgroundColor(Ui.BG)
         val body = LinearLayout(act)
         body.orientation = LinearLayout.VERTICAL
         body.setPadding(Ui.dp(act, 16), Ui.dp(act, 16), Ui.dp(act, 16), Ui.dp(act, 28))
@@ -68,7 +68,7 @@ class CancelScreen(private val act: Activity) : Screen {
             Ui.lp(act, 4, 0, 4, 12))
 
         statusBanner.textSize = 14f
-        statusBanner.setTextColor(Ui.WHITE)
+        statusBanner.setTextColor(Ui.ON_ACCENT)
         statusBanner.setTypeface(statusBanner.typeface, android.graphics.Typeface.BOLD)
         statusBanner.setPadding(Ui.dp(act, 14), Ui.dp(act, 12), Ui.dp(act, 14), Ui.dp(act, 12))
         body.addView(statusBanner, Ui.lp(act, 0, 0, 0, 12))
@@ -76,7 +76,7 @@ class CancelScreen(private val act: Activity) : Screen {
         val switchRow = LinearLayout(act)
         switchRow.orientation = LinearLayout.HORIZONTAL
         switchRow.gravity = Gravity.CENTER_VERTICAL
-        switchRow.addView(Ui.text(act, "감시 켜기", 16f, Ui.BLACK),
+        switchRow.addView(Ui.text(act, "감시 켜기", 16f, Ui.TEXT),
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         switchRow.addView(watchSwitch)
         body.addView(switchRow, Ui.lp(act, 4, 0, 4, 8))
@@ -95,12 +95,12 @@ class CancelScreen(private val act: Activity) : Screen {
         val intervalRow = LinearLayout(act)
         intervalRow.orientation = LinearLayout.HORIZONTAL
         intervalRow.gravity = Gravity.CENTER_VERTICAL
-        intervalRow.addView(Ui.text(act, "확인 간격", 16f, Ui.BLACK),
+        intervalRow.addView(Ui.text(act, "확인 간격", 16f, Ui.TEXT),
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        val minus = Ui.button(act, "−", Ui.GRAY_LIGHT, Ui.BLACK)
-        val plus = Ui.button(act, "+", Ui.GRAY_LIGHT, Ui.BLACK)
+        val minus = Ui.button(act, "−", Ui.GRAY_LIGHT, Ui.TEXT)
+        val plus = Ui.button(act, "+", Ui.GRAY_LIGHT, Ui.TEXT)
         intervalText.textSize = 16f
-        intervalText.setTextColor(Ui.BLACK)
+        intervalText.setTextColor(Ui.TEXT)
         intervalText.gravity = Gravity.CENTER
         intervalRow.addView(minus, LinearLayout.LayoutParams(Ui.dp(act, 52), ViewGroup.LayoutParams.WRAP_CONTENT))
         intervalRow.addView(intervalText, LinearLayout.LayoutParams(Ui.dp(act, 72), ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -123,8 +123,8 @@ class CancelScreen(private val act: Activity) : Screen {
 
         val btnRow = LinearLayout(act)
         btnRow.orientation = LinearLayout.HORIZONTAL
-        val checkNow = Ui.button(act, "지금 확인", Ui.BLACK, Ui.WHITE)
-        val testAlarm = Ui.button(act, "진동 시험", Ui.WHITE, Ui.BLACK, Ui.BLACK)
+        val checkNow = Ui.button(act, "지금 확인", Ui.PURPLE, Ui.ON_ACCENT)
+        val testAlarm = Ui.button(act, "진동 시험", Ui.CARD, Ui.TEXT, Ui.LINE)
         val half = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         val half2 = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         half2.leftMargin = Ui.dp(act, 8)
@@ -151,13 +151,13 @@ class CancelScreen(private val act: Activity) : Screen {
         body.addView(Ui.text(act, "감시 시간", 13f, Ui.GRAY), Ui.lp(act, 4, 0, 0, 6))
         val winBox = LinearLayout(act)
         winBox.orientation = LinearLayout.VERTICAL
-        winBox.background = Ui.outlined(act, Ui.WHITE, line, 12)
+        winBox.background = Ui.outlined(act, Ui.CARD, line, 12)
         winBox.setPadding(Ui.dp(act, 14), Ui.dp(act, 12), Ui.dp(act, 14), Ui.dp(act, 12))
         body.addView(winBox, Ui.lp(act, 0, 0, 0, 16))
         val winRow = LinearLayout(act)
         winRow.orientation = LinearLayout.HORIZONTAL
         winRow.gravity = Gravity.CENTER_VERTICAL
-        winRow.addView(Ui.text(act, "감시 시간 지정", 16f, Ui.BLACK),
+        winRow.addView(Ui.text(act, "감시 시간 지정", 16f, Ui.TEXT),
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         winRow.addView(winSwitch)
         winBox.addView(winRow)
@@ -170,9 +170,9 @@ class CancelScreen(private val act: Activity) : Screen {
         val winTimes = LinearLayout(act)
         winTimes.orientation = LinearLayout.HORIZONTAL
         winTimes.gravity = Gravity.CENTER_VERTICAL
-        winTimes.addView(Ui.text(act, "시작", 14f, Ui.BLACK))
+        winTimes.addView(Ui.text(act, "시작", 14f, Ui.TEXT))
         winTimes.addView(winStartBtn, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        winTimes.addView(Ui.text(act, "종료", 14f, Ui.BLACK))
+        winTimes.addView(Ui.text(act, "종료", 14f, Ui.TEXT))
         winTimes.addView(winEndBtn, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         winBox.addView(winTimes, Ui.lp(act, 0, 6, 0, 4))
         winStartBtn.setOnClickListener {
@@ -265,8 +265,9 @@ class CancelScreen(private val act: Activity) : Screen {
         } else {
             "감시 꺼짐"
         }
-        statusBanner.background = Ui.rounded(act,
-            if (watching && Prefs.inWatchWindow(act)) Ui.PURPLE else Ui.GRAY, 12)
+        val bannerOn = watching && Prefs.inWatchWindow(act)
+        statusBanner.background = Ui.rounded(act, if (bannerOn) Ui.PURPLE else Ui.LINE, 12)
+        statusBanner.setTextColor(if (bannerOn) Ui.ON_ACCENT else Ui.TEXT)
 
         winSwitch.isChecked = Prefs.winOn(act)
         winStartBtn.text = Prefs.hm(Prefs.winStart(act))
@@ -286,14 +287,14 @@ class CancelScreen(private val act: Activity) : Screen {
     private fun eventCard(ev: EventItem): LinearLayout {
         val card = LinearLayout(act)
         card.orientation = LinearLayout.VERTICAL
-        card.background = Ui.outlined(act, Ui.WHITE, line, 12)
+        card.background = Ui.outlined(act, Ui.CARD, line, 12)
         card.setPadding(Ui.dp(act, 14), Ui.dp(act, 12), Ui.dp(act, 14), Ui.dp(act, 12))
 
         val top = LinearLayout(act)
         top.orientation = LinearLayout.HORIZONTAL
         top.gravity = Gravity.CENTER_VERTICAL
         val name = if (ev.title.isNotEmpty()) ev.title else "이벤트 " + ev.eventNo
-        top.addView(Ui.text(act, name, 16f, Ui.BLACK, true),
+        top.addView(Ui.text(act, name, 16f, Ui.TEXT, true),
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         val del = Ui.text(act, "삭제", 13f, Ui.RED)
         del.setPadding(Ui.dp(act, 8), Ui.dp(act, 4), Ui.dp(act, 4), Ui.dp(act, 4))
@@ -326,7 +327,7 @@ class CancelScreen(private val act: Activity) : Screen {
         } else if (ev.total > 0) {
             row.addView(pill("사용완료 " + ev.sold + " / " + ev.total, Ui.GRAY_LIGHT, Ui.GRAY))
             if (ev.sold < ev.total) {
-                val p = pill("사용 가능 " + (ev.total - ev.sold) + "개", Ui.PURPLE, Ui.WHITE)
+                val p = pill("사용 가능 " + (ev.total - ev.sold) + "개", Ui.PURPLE, Ui.ON_ACCENT)
                 val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                 lp.leftMargin = Ui.dp(act, 6)
                 row.addView(p, lp)

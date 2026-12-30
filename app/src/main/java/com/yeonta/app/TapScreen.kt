@@ -54,7 +54,7 @@ class TapScreen(private val act: Activity) : Screen {
         val permBox = LinearLayout(act)
         permBox.orientation = LinearLayout.VERTICAL
         permBox.setPadding(dp(14), dp(12), dp(14), dp(12))
-        permBox.background = rounded("#F3EEFD", 12)
+        permBox.background = rounded("#25252C", 12)
         permText = TextView(act)
         permText.textSize = 15f
         permBox.addView(permText)
@@ -85,7 +85,7 @@ class TapScreen(private val act: Activity) : Screen {
         cpsText = TextView(act)
         cpsText.textSize = 22f
         cpsText.gravity = Gravity.CENTER
-        cpsText.setTextColor(Ui.BLACK)
+        cpsText.setTextColor(Ui.TEXT)
         cpsRow.addView(minus, LinearLayout.LayoutParams(dp(64), LinearLayout.LayoutParams.WRAP_CONTENT))
         cpsRow.addView(cpsText, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         cpsRow.addView(plus, LinearLayout.LayoutParams(dp(64), LinearLayout.LayoutParams.WRAP_CONTENT))
@@ -101,7 +101,7 @@ class TapScreen(private val act: Activity) : Screen {
         val cpsNote = TextView(act)
         cpsNote.text = "1~30회. 동그라미가 2개면 ①②를 번갈아 눌러서 전체 합이 이 횟수입니다."
         cpsNote.textSize = 12f
-        cpsNote.setTextColor(Color.parseColor("#5F5F68"))
+        cpsNote.setTextColor(Color.parseColor("#C4C4CE"))
         root.addView(cpsNote, matchWrap(0, 0, 0, 16))
 
         root.addView(sectionLabel("동그라미 개수"))
@@ -176,7 +176,7 @@ class TapScreen(private val act: Activity) : Screen {
         val keepNote = TextView(act)
         keepNote.text = "실행 중에는 화면이 꺼지지 않게 유지됩니다."
         keepNote.textSize = 13f
-        keepNote.setTextColor(Color.parseColor("#188038"))
+        keepNote.setTextColor(Color.parseColor("#5DD39E"))
         root.addView(keepNote, matchWrap(0, 0, 0, 16))
 
         launchBtn = Button(act)
@@ -193,7 +193,7 @@ class TapScreen(private val act: Activity) : Screen {
             "5. 멈추려면 [중지], 동그라미를 없애려면 [닫기]를 누릅니다.\n" +
             "아래 바는 위쪽 글자(초당 …회)를 끌면 위치를 옮길 수 있습니다."
         guide.textSize = 13f
-        guide.setTextColor(Color.parseColor("#5F5F68"))
+        guide.setTextColor(Color.parseColor("#C4C4CE"))
         root.addView(guide, matchWrap(0, 0, 0, 12))
 
         return scroll
@@ -215,8 +215,8 @@ class TapScreen(private val act: Activity) : Screen {
 
     private fun refresh() {
         val on = YeontaService.instance != null
-        permText.text = if (on) "접근성 서비스: 켜짐" else "접근성 서비스: 꺼짐 (아래 버튼으로 [연타]를 켜 주세요)"
-        permText.setTextColor(Color.parseColor(if (on) "#188038" else "#D93025"))
+        permText.text = if (on) "접근성 서비스: 켜짐" else "접근성 서비스: 꺼짐 (아래 버튼으로 [메가티켓]를 켜 주세요)"
+        permText.setTextColor(Color.parseColor(if (on) "#5DD39E" else "#FF6B6B"))
 
         cpsText.text = Prefs.cps(act).toString() + "회 / 초"
 
@@ -237,7 +237,7 @@ class TapScreen(private val act: Activity) : Screen {
         saveCount()
         val s = YeontaService.instance
         if (s == null) {
-            Toast.makeText(act, "먼저 접근성에서 [연타]를 켜 주세요.", Toast.LENGTH_LONG).show()
+            Toast.makeText(act, "먼저 접근성에서 [메가티켓]를 켜 주세요.", Toast.LENGTH_LONG).show()
             return
         }
         s.showOverlay()
@@ -297,14 +297,14 @@ class TapScreen(private val act: Activity) : Screen {
         val v = TextView(act)
         v.text = t
         v.textSize = 13f
-        v.setTextColor(Color.parseColor("#5F5F68"))
+        v.setTextColor(Color.parseColor("#C4C4CE"))
         v.setPadding(0, 0, 0, dp(6))
         return v
     }
 
     private fun styleToggle(b: Button, on: Boolean) {
-        b.background = rounded(if (on) "#6C3BDB" else "#F1F1F4", 8)
-        b.setTextColor(Color.parseColor(if (on) "#FFFFFF" else "#5F5F68"))
+        b.background = rounded(if (on) "#F5A623" else "#34343C", 8)
+        b.setTextColor(Color.parseColor(if (on) "#1F1200" else "#C4C4CE"))
     }
 
     private fun rounded(color: String, radiusDp: Int): GradientDrawable {

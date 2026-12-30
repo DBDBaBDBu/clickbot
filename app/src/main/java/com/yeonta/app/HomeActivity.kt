@@ -23,9 +23,10 @@ class HomeActivity : Activity() {
     private lateinit var scheduleScreen: ScheduleScreen
     private lateinit var cancelScreen: CancelScreen
     private lateinit var screens: Array<Screen>
-    private val labels = arrayOf("연타", "빵원 일정 알람", "빵원 취소 알림")
+    private val labels = arrayOf("연타", "일정", "취소 알림")
     private val tabTexts = ArrayList<TextView>()
     private val tabBars = ArrayList<View>()
+    private val tabIcons = ArrayList<android.widget.ImageView>()
     private lateinit var content: FrameLayout
     private var cur = 0
     private var dialogShowing = false
@@ -36,40 +37,18 @@ class HomeActivity : Activity() {
 
         val root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
-        root.setBackgroundColor(Ui.WHITE)
+        root.setBackgroundColor(Ui.BG)
         setContentView(root)
 
-        val header = LinearLayout(this)
-        header.orientation = LinearLayout.VERTICAL
-        header.setBackgroundColor(Ui.BLACK)
         val title = LinearLayout(this)
         title.orientation = LinearLayout.HORIZONTAL
         title.gravity = Gravity.CENTER_VERTICAL
-        title.setPadding(Ui.dp(this, 18), Ui.dp(this, 14), Ui.dp(this, 18), Ui.dp(this, 4))
-        title.addView(Ui.text(this, "연타", 20f, Ui.WHITE, true),
+        title.setBackgroundColor(Ui.BG)
+        title.setPadding(Ui.dp(this, 18), Ui.dp(this, 16), Ui.dp(this, 18), Ui.dp(this, 10))
+        title.addView(Ui.text(this, "메가티켓", 20f, Ui.TEXT, true),
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        title.addView(Ui.text(this, "ver.12", 12f, Color.parseColor("#BDB3E8")))
-        header.addView(title)
-
-        val tabRow = LinearLayout(this)
-        tabRow.orientation = LinearLayout.HORIZONTAL
-        for (i in labels.indices) {
-            val col = LinearLayout(this)
-            col.orientation = LinearLayout.VERTICAL
-            val t = Ui.text(this, labels[i], 14f, Color.parseColor("#BDB3E8"))
-            t.gravity = Gravity.CENTER
-            t.maxLines = 1
-            t.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 10))
-            val bar = View(this)
-            col.addView(t, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-            col.addView(bar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 3)))
-            col.setOnClickListener { select(i) }
-            tabTexts.add(t)
-            tabBars.add(bar)
-            tabRow.addView(col, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        }
-        header.addView(tabRow)
-        root.addView(header, LinearLayout.LayoutParams(
+        title.addView(Ui.text(this, "ver.14", 12f, Ui.SUB))
+        root.addView(title, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
         content = FrameLayout(this)
@@ -83,6 +62,34 @@ class HomeActivity : Activity() {
             content.addView(s.view(), FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         }
+
+
+        val navBar = LinearLayout(this)
+        navBar.orientation = LinearLayout.HORIZONTAL
+        navBar.setBackgroundColor(Color.parseColor("#1D1D22"))
+        val icons = intArrayOf(R.drawable.ic_nav_tap, R.drawable.ic_nav_cal, R.drawable.ic_nav_bell)
+        for (i in labels.indices) {
+            val col = LinearLayout(this)
+            col.orientation = LinearLayout.VERTICAL
+            col.gravity = Gravity.CENTER
+            col.setPadding(0, Ui.dp(this, 7), 0, Ui.dp(this, 7))
+            val bar = View(this)
+            val iv = android.widget.ImageView(this)
+            iv.setImageResource(icons[i])
+            val t = Ui.text(this, labels[i], 11f, Ui.SUB)
+            t.gravity = Gravity.CENTER
+            t.maxLines = 1
+            col.addView(bar, LinearLayout.LayoutParams(Ui.dp(this, 28), Ui.dp(this, 3)))
+            col.addView(iv, LinearLayout.LayoutParams(Ui.dp(this, 24), Ui.dp(this, 24)).also { it.topMargin = Ui.dp(this, 4) })
+            col.addView(t, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            col.setOnClickListener { select(i) }
+            tabTexts.add(t)
+            tabBars.add(bar)
+            tabIcons.add(iv)
+            navBar.addView(col, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        }
+        root.addView(navBar, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
         val fromIntent = intent.getIntExtra("tab", -1)
         val saved = Prefs.getString(this, "tab").toIntOrNull() ?: 0
@@ -134,8 +141,8 @@ class HomeActivity : Activity() {
         for (i in screens.indices) {
             screens[i].view().visibility = if (i == cur) View.VISIBLE else View.GONE
             val on = i == cur
-            tabTexts[i].setTextColor(if (on) Ui.WHITE else Color.parseColor("#BDB3E8"))
-            tabTexts[i].setTypeface(null, if (on) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+            tabTexts[i].setTextColor(if (on) Ui.PURPLE else Ui.SUB)
+            tabIcons[i].setColorFilter(if (on) Ui.PURPLE else Ui.SUB)
             tabBars[i].setBackgroundColor(if (on) Ui.PURPLE else Color.TRANSPARENT)
         }
     }

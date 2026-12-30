@@ -18,6 +18,8 @@ object OpenAlarm {
         return PendingIntent.getBroadcast(c, 0, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
 
+    fun rings(o: OpenTime): Boolean = o.label.contains("예매")
+
     fun cancel(c: Context, item: ScheduleItem) {
         val am = c.getSystemService(AlarmManager::class.java)
         for (i in 0 until MAX) {
@@ -59,6 +61,7 @@ object OpenAlarm {
         var late = 0
         var err = ""
         for ((i, o) in OpenTimes.decode(item.opens).take(MAX).withIndex()) {
+            if (!rings(o)) continue
             val at = o.ms - OpenTimes.LEAD_MS
             if (at <= now) {
                 late++

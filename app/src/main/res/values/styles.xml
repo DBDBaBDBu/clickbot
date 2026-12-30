@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppText" parent="android:Widget.Material.TextView">
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="AppButton" parent="android:Widget.Material.Button">
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="AppTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/app_bg</item>
+        <item name="android:statusBarColor">@color/app_bg</item>
+        <item name="android:navigationBarColor">#1D1D22</item>
+        <item name="android:colorAccent">#F5A623</item>
+        <item name="android:colorControlActivated">#F5A623</item>
+        <item name="android:colorPrimary">#F5A623</item>
+        <item name="android:fontFamily">@font/gowun_dodum</item>
+        <item name="android:textViewStyle">@style/AppText</item>
+        <item name="android:buttonStyle">@style/AppButton</item>
+    </style>
+</resources>

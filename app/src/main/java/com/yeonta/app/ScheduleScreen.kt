@@ -19,7 +19,7 @@ import java.util.TimeZone
 class ScheduleScreen(private val act: Activity) : Screen {
 
     private val kst: TimeZone = TimeZone.getTimeZone("Asia/Seoul")
-    private val line: Int = Color.parseColor("#E1DDF0")
+    private val line: Int = Ui.LINE
     private val scroll = ScrollView(act)
     private val banner = LinearLayout(act)
     private val calBox = LinearLayout(act)
@@ -45,7 +45,7 @@ class ScheduleScreen(private val act: Activity) : Screen {
     override fun view(): View = scroll
 
     private fun build() {
-        scroll.setBackgroundColor(Ui.WHITE)
+        scroll.setBackgroundColor(Ui.BG)
         val root = LinearLayout(act)
         root.orientation = LinearLayout.VERTICAL
         root.setPadding(Ui.dp(act, 16), Ui.dp(act, 16), Ui.dp(act, 16), Ui.dp(act, 28))
@@ -62,7 +62,7 @@ class ScheduleScreen(private val act: Activity) : Screen {
             Ui.lp(act, 4, 0, 4, 12))
 
         calBox.orientation = LinearLayout.VERTICAL
-        calBox.background = Ui.outlined(act, Ui.WHITE, line, 12)
+        calBox.background = Ui.outlined(act, Ui.CARD, line, 12)
         calBox.setPadding(Ui.dp(act, 10), Ui.dp(act, 10), Ui.dp(act, 10), Ui.dp(act, 10))
         root.addView(calBox, Ui.lp(act, 0, 0, 0, 14))
 
@@ -72,7 +72,7 @@ class ScheduleScreen(private val act: Activity) : Screen {
         missBox.orientation = LinearLayout.VERTICAL
         root.addView(missBox, Ui.lp(act, 0, 0, 0, 8))
 
-        val test = Ui.button(act, "진동 시험", Ui.WHITE, Ui.BLACK, Ui.BLACK)
+        val test = Ui.button(act, "진동 시험", Ui.CARD, Ui.TEXT, Ui.LINE)
         test.setOnClickListener {
             AlarmController.fire(act, "진동 시험", "시험용 알람입니다. 정상이면 진동이 울립니다.", "빵원 오픈 3분 전", "clock")
         }
@@ -198,13 +198,13 @@ class ScheduleScreen(private val act: Activity) : Screen {
         val head = LinearLayout(act)
         head.orientation = LinearLayout.HORIZONTAL
         head.gravity = Gravity.CENTER_VERTICAL
-        val prev = Ui.text(act, "‹", 24f, Ui.BLACK, true)
+        val prev = Ui.text(act, "‹", 24f, Ui.TEXT, true)
         prev.gravity = Gravity.CENTER
         prev.setOnClickListener { moveMonth(-1) }
-        val next = Ui.text(act, "›", 24f, Ui.BLACK, true)
+        val next = Ui.text(act, "›", 24f, Ui.TEXT, true)
         next.gravity = Gravity.CENTER
         next.setOnClickListener { moveMonth(1) }
-        val title = Ui.text(act, year.toString() + "년 " + (month0 + 1) + "월", 16f, Ui.BLACK, true)
+        val title = Ui.text(act, year.toString() + "년 " + (month0 + 1) + "월", 16f, Ui.TEXT, true)
         title.gravity = Gravity.CENTER
         head.addView(prev, LinearLayout.LayoutParams(Ui.dp(act, 48), Ui.dp(act, 40)))
         head.addView(title, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
@@ -242,17 +242,17 @@ class ScheduleScreen(private val act: Activity) : Screen {
                     val sel = key == selKey
                     val has = byDay.containsKey(key)
                     val t = Ui.text(act, day.toString(), 14f,
-                        if (sel) Ui.WHITE else if (col == 0) Ui.RED else Ui.BLACK, sel || key == todayKey)
+                        if (sel) Ui.ON_ACCENT else if (col == 0) Ui.RED else Ui.TEXT, sel || key == todayKey)
                     t.gravity = Gravity.CENTER
                     cell.addView(t)
                     val dot = View(act)
-                    val dotColor = if (sel) Ui.WHITE else if (future[key] == true) Ui.PURPLE else Color.parseColor("#B8B8C0")
+                    val dotColor = if (sel) Ui.ON_ACCENT else if (future[key] == true) Ui.PURPLE else Color.parseColor("#6A6A74")
                     dot.background = Ui.rounded(act, if (has) dotColor else Color.TRANSPARENT, 3)
                     cell.addView(dot, LinearLayout.LayoutParams(Ui.dp(act, 6), Ui.dp(act, 6)).also {
                         it.topMargin = Ui.dp(act, 2)
                     })
                     if (sel) cell.background = Ui.rounded(act, Ui.PURPLE, 10)
-                    else if (key == todayKey) cell.background = Ui.outlined(act, Ui.WHITE, Ui.BLACK, 10)
+                    else if (key == todayKey) cell.background = Ui.outlined(act, Ui.CARD, Ui.PURPLE, 10)
                     cell.setOnClickListener {
                         autoSel = false
                         selKey = key
@@ -264,7 +264,7 @@ class ScheduleScreen(private val act: Activity) : Screen {
             calBox.addView(row)
         }
 
-        val legend = Ui.text(act, "● 보라: 예정   ● 회색: 지남", 11f, Ui.GRAY)
+        val legend = Ui.text(act, "● 주황: 예정   ● 회색: 지남", 11f, Ui.GRAY)
         legend.gravity = Gravity.CENTER
         calBox.addView(legend, Ui.lp(act, 0, 6, 0, 0))
     }
@@ -290,7 +290,7 @@ class ScheduleScreen(private val act: Activity) : Screen {
             c.clear()
             c.set(p[0].toInt(), p[1].toInt() - 1, p[2].toInt())
             val dow = arrayOf("일", "월", "화", "수", "목", "금", "토")[c.get(Calendar.DAY_OF_WEEK) - 1]
-            dayBox.addView(Ui.text(act, p[1].toInt().toString() + "월 " + p[2].toInt() + "일(" + dow + ")", 15f, Ui.BLACK, true),
+            dayBox.addView(Ui.text(act, p[1].toInt().toString() + "월 " + p[2].toInt() + "일(" + dow + ")", 15f, Ui.TEXT, true),
                 Ui.lp(act, 4, 0, 0, 8))
         }
         val list = byDay[selKey]
@@ -309,13 +309,13 @@ class ScheduleScreen(private val act: Activity) : Screen {
         for (it in miss) {
             val card = LinearLayout(act)
             card.orientation = LinearLayout.VERTICAL
-            card.background = Ui.outlined(act, Ui.WHITE, line, 12)
+            card.background = Ui.outlined(act, Ui.CARD, line, 12)
             card.setPadding(Ui.dp(act, 14), Ui.dp(act, 12), Ui.dp(act, 14), Ui.dp(act, 12))
             val top = LinearLayout(act)
             top.orientation = LinearLayout.HORIZONTAL
             top.gravity = Gravity.CENTER_VERTICAL
             val name = if (it.title.isNotEmpty()) it.title else "이벤트 " + it.eventNo
-            top.addView(Ui.text(act, name, 15f, Ui.BLACK, true),
+            top.addView(Ui.text(act, name, 15f, Ui.TEXT, true),
                 LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             top.addView(deleteLink(it))
             card.addView(top)
@@ -350,14 +350,14 @@ class ScheduleScreen(private val act: Activity) : Screen {
     private fun card(item: ScheduleItem, now: Long): LinearLayout {
         val card = LinearLayout(act)
         card.orientation = LinearLayout.VERTICAL
-        card.background = Ui.outlined(act, Ui.WHITE, line, 12)
+        card.background = Ui.outlined(act, Ui.CARD, line, 12)
         card.setPadding(Ui.dp(act, 14), Ui.dp(act, 12), Ui.dp(act, 14), Ui.dp(act, 12))
 
         val top = LinearLayout(act)
         top.orientation = LinearLayout.HORIZONTAL
         top.gravity = Gravity.CENTER_VERTICAL
         val name = if (item.title.isNotEmpty()) item.title else "이벤트 " + item.eventNo
-        top.addView(Ui.text(act, name, 16f, Ui.BLACK, true),
+        top.addView(Ui.text(act, name, 16f, Ui.TEXT, true),
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         top.addView(deleteLink(item))
         card.addView(top)
@@ -392,11 +392,19 @@ class ScheduleScreen(private val act: Activity) : Screen {
         for (o in OpenTimes.decode(item.opens)) {
             val at = o.ms - OpenTimes.LEAD_MS
             val state = if (o.ms <= now) "지남"
+            else if (!OpenAlarm.rings(o)) "알람 없음"
             else if (!item.alarmOn) "알람 꺼짐"
             else if (at <= now) "알람 시간 지남"
             else "알람 " + OpenTimes.hm(at)
-            val t = Ui.text(act, OpenTimes.fmt(o.ms) + "  " + o.label + "  ·  " + state, 12f,
-                if (o.ms > now && item.alarmOn && at > now) Ui.PURPLE_DARK else Ui.GRAY)
+            val tm = OpenTimes.fmt(o.ms)
+            val sp = android.text.SpannableString(tm + "   " + o.label + "  ·  " + state)
+            sp.setSpan(android.text.style.RelativeSizeSpan(1.45f), 0, tm.length, 0)
+            sp.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 0, tm.length, 0)
+            sp.setSpan(android.text.style.ForegroundColorSpan(
+                if (o.ms > now && OpenAlarm.rings(o)) Ui.PURPLE else Ui.TEXT), 0, tm.length, 0)
+            val t = Ui.text(act, "", 12f,
+                if (o.ms > now && OpenAlarm.rings(o) && item.alarmOn && at > now) Ui.PURPLE_DARK else Ui.GRAY)
+            t.text = sp
             box.addView(t, Ui.lp(act, 0, 4, 0, 0))
         }
         val lg = OpenAlarm.logOf(act, item.eventNo)

@@ -15,9 +15,9 @@ import android.view.View
 import java.util.Calendar
 
 object Art {
-    private val PURPLE = Color.parseColor("#6C3BDB")
-    private val PURPLE_DARK = Color.parseColor("#4A24A8")
-    private val PURPLE_PALE = Color.parseColor("#E0D6FA")
+    private val PURPLE = Color.parseColor("#F5A623")
+    private val PURPLE_DARK = Color.parseColor("#C77F0A")
+    private val PURPLE_PALE = Color.parseColor("#FBE3B5")
     private val BLACK = Color.parseColor("#111111")
 
     private fun fill(color: Int): Paint {

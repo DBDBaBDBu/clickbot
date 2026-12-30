@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
+import android.graphics.Color
 import android.os.Bundle
 import android.view.Gravity
 import android.view.WindowManager
@@ -77,7 +78,7 @@ class AlarmActivity : Activity() {
         val root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
         root.gravity = Gravity.CENTER_HORIZONTAL
-        root.setBackgroundColor(Ui.BLACK)
+        root.setBackgroundColor(Color.parseColor("#0E0E11"))
         root.setPadding(Ui.dp(this, 24), Ui.dp(this, 56), Ui.dp(this, 24), Ui.dp(this, 32))
 
         val kind = Prefs.getString(this, "alarmKind").ifEmpty { "clock" }
@@ -91,25 +92,25 @@ class AlarmActivity : Activity() {
         title.gravity = Gravity.CENTER
         root.addView(title, Ui.lp(this, 0, 12, 0, 0))
 
-        val detail = Ui.text(this, Prefs.getString(this, "alarmDetail"), 16f, Ui.PURPLE_LIGHT)
+        val detail = Ui.text(this, Prefs.getString(this, "alarmDetail"), 16f, Ui.SUB)
         detail.gravity = Gravity.CENTER
         root.addView(detail, Ui.lp(this, 0, 6, 0, 0))
 
         val spacer = android.view.View(this)
         root.addView(spacer, LinearLayout.LayoutParams(0, 0, 1f))
 
-        val open = Ui.button(this, "메가박스 앱 열기", Ui.PURPLE, Ui.WHITE)
+        val open = Ui.button(this, "메가박스 앱 열기", Ui.PURPLE, Ui.ON_ACCENT)
         open.setOnClickListener { openMegabox() }
         root.addView(open, Ui.lp(this, 0, 0, 0, 12))
 
-        val stop = Ui.button(this, "알람 끄기", Ui.BLACK, Ui.WHITE, Ui.WHITE)
+        val stop = Ui.button(this, "알람 끄기", Ui.CARD, Ui.WHITE, Ui.PURPLE)
         stop.setOnClickListener {
             AlarmController.stopAll(this)
             finish()
         }
         root.addView(stop, Ui.lp(this, 0, 0, 0, 12))
 
-        val note = Ui.text(this, "소리 없이 진동만 울립니다\n소리 줄이기·키우기 버튼을 눌러도 꺼집니다", 12f, Ui.PURPLE_LIGHT)
+        val note = Ui.text(this, "소리 없이 진동만 울립니다\n소리 줄이기·키우기 버튼을 눌러도 꺼집니다", 12f, Ui.SUB)
         note.gravity = Gravity.CENTER
         root.addView(note, Ui.lp(this, 0, 4, 0, 0))
 

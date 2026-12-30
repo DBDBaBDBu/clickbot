@@ -64,12 +64,12 @@ object PermRows {
         r.orientation = LinearLayout.HORIZONTAL
         r.gravity = Gravity.CENTER_VERTICAL
         r.setPadding(Ui.dp(act, 4), Ui.dp(act, 6), Ui.dp(act, 4), Ui.dp(act, 6))
-        r.addView(Ui.text(act, label, 14f, Ui.BLACK),
+        r.addView(Ui.text(act, label, 14f, Ui.TEXT),
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         if (ok) {
             r.addView(Ui.text(act, "완료", 13f, Ui.GREEN, true))
         } else {
-            val b = Ui.button(act, "설정하기", Ui.PURPLE, Ui.WHITE)
+            val b = Ui.button(act, "설정하기", Ui.PURPLE, Ui.ON_ACCENT)
             b.minHeight = Ui.dp(act, 36)
             b.minimumHeight = Ui.dp(act, 36)
             b.textSize = 13f
